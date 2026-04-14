@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIE - Sistema de Inspeção de Elevadores</title>
+
+    <script src="https://unpkg.com/docx@7.1.0/build/index.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <style>
+        :root {
+            --p: #0f62fe;
+            --p-dark: #0b4fd1;
+            --bg: #f3f6fb;
+            --surface: #ffffff;
+            --b: #dbe3ee;
+            --t: #0f172a;
+            --muted: #64748b;
+            --s: #10b981;
+            --d: #ef4444;
+            --w: #f59e0b;
+            --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.08);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(15, 98, 254, 0.08), transparent 25%),
+                var(--bg);
+            color: var(--t);
+            padding-bottom: 95px;
+        }
+
+        .hidden { display: none !important; }
+
+        .container {
+            padding: 24px 18px;
+            max-width: 1100px;
+            margin: 0 auto;
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.92);
+            border-bottom: 1px solid rgba(219, 227, 238, 0.9);
+            padding: 16px 20px;
+        }
+
+        .header-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--p), var(--p-dark));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--t);
+        }
+
+        .brand-subtitle {
+            font-size: 0.8rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .badge-top {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--p);
+            background: #e9f0ff;
+            padding: 7px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        h2, h3, h4 {
+            margin-top: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .section-sub {
+            color: var(--muted);
+            font-size: 0.95rem;
+            margin-top: -6px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px 16px;
+            border-radius: 14px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.98rem;
+            transition: 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn:hover { transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+
+        .btn-p {
+            background: linear-gradient(135deg, var(--p), var(--p-dark));
+            color: #fff;
+        }
+
+        .btn-s {
+            background: linear-gradient(135deg, #10b981, #0f9f72);
+            color: #fff;
+        }
+
+        .btn-outline {
+            width: auto;
+            background: #fff;
+            border: 1px solid var(--b);
+            color: var(--t);
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--b);
+            padding: 18px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .hero-card {
+            background: linear-gradient(135deg, #ffffff, #f8fbff);
+            border: 1px solid #d9e7ff;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 22px 14px;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 1.9rem;
+            color: var(--p);
+        }
+
+        .stat-card small {
+            color: var(--muted);
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            font-weight: 700;
+        }
+
+        .list-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+        }
+
+        .list-card strong {
+            font-size: 0.98rem;
+        }
+
+        .list-card small {
+            color: var(--muted);
+        }
+
+        .action-group {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #fff;
+            min-width: 38px;
+            transition: 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .edit-btn { background: var(--w); }
+        .delete-btn { background: var(--d); }
+
+        label {
+            font-size: 12px;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 6px;
+            color: #334155;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid var(--b);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: #fff;
+            color: var(--t);
+            font-size: 0.96rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--p);
+            box-shadow: 0 0 0 4px rgba(15, 98, 254, 0.08);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .counter-badge {
+            background: linear-gradient(135deg, var(--p), var(--p-dark));
+            color: #fff;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            margin-bottom: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mini-btn {
+            border: 1px solid var(--b);
+            background: #fff;
+            color: var(--t);
+            padding: 9px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .mini-btn.remove {
+            border-color: #fecaca;
+            color: #dc2626;
+            background: #fff5f5;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            padding-left: 42px;
+            margin-bottom: 0;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+        }
+
+        .toast {
+            position: fixed;
+            top: 88px;
+            right: 18px;
+            background: #0f172a;
+            color: #fff;
+            padding: 14px 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(-10px);
+            transition: 0.25s ease;
+            max-width: 320px;
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+
+        .toast.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .muted-empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 18px 8px;
+        }
+
+        .upload-zone {
+            border: 2px dashed #cbd5e1;
+            background: #f8fafc;
+            padding: 16px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--p);
+            background: #f3f8ff;
+            color: var(--p);
+        }
+
+        .preview-wrap {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .pre-img {
+            width: 100%;
+            max-width: 260px;
+            border-radius: 12px;
+            margin-top: 12px;
+            display: none;
+            border: 1px solid var(--b);
+            max-height: 170px;
+            object-fit: cover;
+        }
+
+        .section-block {
+            margin-bottom: 24px;
+        }
+
+        .section-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-title-blue {
+            color: #0f62fe;
+            font-weight: 800;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .section-badge {
+            background: #eef2f7;
+            color: #64748b;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .item-card {
+            background: #f8fafc;
+            border: 1px solid #d7dee8;
+            border-radius: 18px;
+            padding: 18px 16px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .item-card:hover {
+            background: #f1f5f9;
+            border-color: #bfd0e4;
+        }
+
+        .item-card-left {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .item-card-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .item-check {
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .item-arrow {
+            color: #64748b;
+            font-size: 0.95rem;
+            transition: transform 0.25s ease;
+        }
+
+        .item-card.open .item-arrow {
+            transform: rotate(180deg);
+        }
+
+        .item-expand {
+            background: #ffffff;
+            border: 1px solid #dbe3ee;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: -2px;
+            margin-bottom: 6px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        }
+
+        .nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--b);
+            padding: 10px 0;
+            box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.06);
+            z-index: 110;
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: var(--muted);
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-weight: 700;
+            transition: 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: var(--p);
+        }
+
+        .nav-item i {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2, .grid-3, .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-wrap {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .badge-top {
+                align-self: flex-start;
+            }
+
+            .list-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .action-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-wrap">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-elevator"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">SIE - Sistema de Inspeção de Elevadores</span>
+                    <span class="brand-subtitle">Gestão técnica de inspeções e emissão de relatórios</span>
+                </div>
+            </div>
+            <div class="badge-top">v1.0</div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="view-home" class="container">
+        <div class="card hero-card">
+            <h2></h2>
+            <p class="section-sub">Controle técnico das inspeções, registros fotográficos e emissão de relatórios.</p>
+
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <h3 id="stat-total">0</h3>
+                    <small>RELATÓRIOS</small>
+                </div>
+                <div class="card stat-card">
+                    <h3 id="stat-nc">0</h3>
+                    <small>NÃO CONFORMIDADES</small>
+                </div>
+            </div>
+
+            <button class="btn btn-p" onclick="abrirNovo()">
+                <i class="fa-solid fa-plus"></i> Nova Inspeção
+            </button>
+        </div>
+
+        <h4 style="margin: 24px 0 12px;">Inspeções recentes</h4>
+        <div id="list-home"></div>
+    </div>
+
+    <div id="view-history" class="container hidden">
+        <h2>Histórico de Inspeções</h2>
+        <p class="section-sub">Pesquise e acompanhe todos os relatórios salvos no sistema.</p>
+
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-history" placeholder="Buscar por edifício, prefixo, inspetor ou número da inspeção..." oninput="render()" />
+        </div>
+
+        <div id="list-full"></div>
+    </div>
+
+    <div id="view-cadastro" class="container hidden">
+        <button class="btn-outline" onclick="changeView('home')">
+            <i class="fa-solid fa-arrow-left"></i> Voltar
+        </button>
+
+        <h3>Dados do Equipamento</h3>
+
+        <div class="card">
+            <input type="hidden" id="edit-id" />
+
+            <div class="grid-2">
+                <div>
+                    <label>Número da Inspeção</label>
+                    <input type="text" id="f-numero" placeholder="Gerado automaticamente" readonly />
+                </div>
+                <div>
+                    <label>Data da Inspeção *</label>
+                    <input type="date" id="f-data" />
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Hora da Inspeção *</label>
+                    <input type="time" id="f-hora" />
+                </div>
+                <div>
+                    <label>Nome do Inspetor *</label>
+                    <input type="text" id="f-inspetor" placeholder="" />
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Empresa Responsável *</label>
+                    <input type="text" id="f-empresa" placeholder="Ex: ElevCheck Engenharia" />
+                </div>
+                <div>
+                    <label>Edifício / Cliente *</label>
+                    <input type="text" id="f-edificio" placeholder="Ex: Condomínio Mar Azul" />
+                </div>
+            </div>
+
+            <label>Endereço *</label>
+            <input type="text" id="f-endereco" placeholder="Ex: Rua Exemplo, 120 - Centro" />
+
+            <div class="grid-2">
+                <div>
+                    <label>Prefixo do Elevador *</label>
+                    <input type="text" id="f-prefixo" placeholder="Ex: Social 01" />
+                </div>
+                <div>
+                    <label>Tipo do Elevador *</label>
+                    <select id="f-tipo">
+                        <option value="">Selecione</option>
+                        <option>Social</option>
+                        <option>Serviço</option>
+                        <option>Maca</option>
+                        <option>Carga</option>
+                        <option>Panorâmico</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <label>Carga (kg)</label>
+                    <input type="number" id="f-carga" placeholder="600" />
+                </div>
+                <div>
+                    <label>Velocidade (m/s)</label>
+                    <input type="number" id="f-vel" placeholder="1.0" step="0.1" />
+                </div>
+                <div>
+                    <label>Capacidade (pass.)</label>
+                    <input type="number" id="f-passageiros" placeholder="8" />
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Fabricante</label>
+                    <input type="text" id="f-fabricante" placeholder="Ex: Otis, Atlas, Schindler" />
+                </div>
+                <div>
+                    <label>Número de Paradas</label>
+                    <input type="number" id="f-paradas" placeholder="10" />
+                </div>
+            </div>
+        </div>
+
+        <button class="btn btn-p" onclick="irParaChecklist()">
+            Próximo <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+
+    <div id="view-checklist" class="container hidden">
+        <button class="btn-outline" onclick="changeView('cadastro')">
+            <i class="fa-solid fa-arrow-left"></i> Dados Técnicos
+        </button>
+
+        <h3>Checklist Fotográfico e Técnico</h3>
+
+        <div class="counter-badge">
+            <i class="fa-solid fa-camera"></i>
+            <span id="count">0</span> de 35 imagens
+        </div>
+
+        <div id="checklist-container">
+
+            <div class="section-block">
+                <div class="section-title-row">
+                    <span class="section-title-blue">CASA DE MÁQUINAS</span>
+                    <span class="section-badge">NBR 16858-1</span>
+                </div>
+
+                <div class="item-list">
+
+                    <div class="item-card" onclick="toggleItem('cm1', this)">
+                        <div class="item-card-left"><span>Casa de máquinas — visão geral</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p1">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cm1" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i1')">Anexar Foto</div>
+                        <input type="file" id="i1" class="hidden" accept="image/*" onchange="preview(this, 'p1')">
+                        <div class="preview-wrap"><img id="p1" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p1">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p1" placeholder="Observações técnicas deste item..."></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i1','p1','s-p1','o-p1')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cm2', this)">
+                        <div class="item-card-left"><span>Quadro de comando / controlador</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p2">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cm2" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i2')">Anexar Foto</div>
+                        <input type="file" id="i2" class="hidden" accept="image/*" onchange="preview(this, 'p2')">
+                        <div class="preview-wrap"><img id="p2" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p2">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p2"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i2','p2','s-p2','o-p2')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cm3', this)">
+                        <div class="item-card-left"><span>Motor de tração</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p5">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cm3" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i5')">Anexar Foto</div>
+                        <input type="file" id="i5" class="hidden" accept="image/*" onchange="preview(this, 'p5')">
+                        <div class="preview-wrap"><img id="p5" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p5">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p5"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i5','p5','s-p5','o-p5')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cm4', this)">
+                        <div class="item-card-left"><span>Freio do motor</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p6">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cm4" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i6')">Anexar Foto</div>
+                        <input type="file" id="i6" class="hidden" accept="image/*" onchange="preview(this, 'p6')">
+                        <div class="preview-wrap"><img id="p6" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p6">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p6"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i6','p6','s-p6','o-p6')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cm5', this)">
+                        <div class="item-card-left"><span>Limitador de velocidade</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p7">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cm5" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i7')">Anexar Foto</div>
+                        <input type="file" id="i7" class="hidden" accept="image/*" onchange="preview(this, 'p7')">
+                        <div class="preview-wrap"><img id="p7" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p7">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p7"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i7','p7','s-p7','o-p7')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cm6', this)">
+                        <div class="item-card-left"><span>Painel elétrico / disjuntores</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p8">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cm6" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i8')">Anexar Foto</div>
+                        <input type="file" id="i8" class="hidden" accept="image/*" onchange="preview(this, 'p8')">
+                        <div class="preview-wrap"><img id="p8" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p8">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p8"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i8','p8','s-p8','o-p8')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title-row">
+                    <span class="section-title-blue">POÇO</span>
+                    <span class="section-badge">NBR 16858-1</span>
+                </div>
+
+                <div class="item-list">
+
+                    <div class="item-card" onclick="toggleItem('pc1', this)">
+                        <div class="item-card-left"><span>Poço — visão geral</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p9">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pc1" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i9')">Anexar Foto</div>
+                        <input type="file" id="i9" class="hidden" accept="image/*" onchange="preview(this, 'p9')">
+                        <div class="preview-wrap"><img id="p9" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p9">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p9"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i9','p9','s-p9','o-p9')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pc2', this)">
+                        <div class="item-card-left"><span>Amortecedores (buffers)</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p10">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pc2" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i10')">Anexar Foto</div>
+                        <input type="file" id="i10" class="hidden" accept="image/*" onchange="preview(this, 'p10')">
+                        <div class="preview-wrap"><img id="p10" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p10">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p10"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i10','p10','s-p10','o-p10')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pc3', this)">
+                        <div class="item-card-left"><span>Guias / trilhos de cabine</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p11">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pc3" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i11')">Anexar Foto</div>
+                        <input type="file" id="i11" class="hidden" accept="image/*" onchange="preview(this, 'p11')">
+                        <div class="preview-wrap"><img id="p11" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p11">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p11"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i11','p11','s-p11','o-p11')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pc4', this)">
+                        <div class="item-card-left"><span>Guias / trilhos de contrapeso</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p12">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pc4" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i12')">Anexar Foto</div>
+                        <input type="file" id="i12" class="hidden" accept="image/*" onchange="preview(this, 'p12')">
+                        <div class="preview-wrap"><img id="p12" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p12">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p12"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i12','p12','s-p12','o-p12')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pc5', this)">
+                        <div class="item-card-left"><span>Contrapeso</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p13">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pc5" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i13')">Anexar Foto</div>
+                        <input type="file" id="i13" class="hidden" accept="image/*" onchange="preview(this, 'p13')">
+                        <div class="preview-wrap"><img id="p13" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p13">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p13"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i13','p13','s-p13','o-p13')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pc6', this)">
+                        <div class="item-card-left"><span>Cabo de tração / corrente</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p14">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pc6" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i14')">Anexar Foto</div>
+                        <input type="file" id="i14" class="hidden" accept="image/*" onchange="preview(this, 'p14')">
+                        <div class="preview-wrap"><img id="p14" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p14">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p14"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i14','p14','s-p14','o-p14')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pc7', this)">
+                        <div class="item-card-left"><span>Iluminação do poço</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p15">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pc7" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i15')">Anexar Foto</div>
+                        <input type="file" id="i15" class="hidden" accept="image/*" onchange="preview(this, 'p15')">
+                        <div class="preview-wrap"><img id="p15" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p15">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p15"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i15','p15','s-p15','o-p15')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title-row">
+                    <span class="section-title-blue">CABINE</span>
+                    <span class="section-badge">NBR 16858-2</span>
+                </div>
+
+                <div class="item-list">
+
+                    <div class="item-card" onclick="toggleItem('cb1', this)">
+                        <div class="item-card-left"><span>Interior da cabine — visão geral</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p3">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb1" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i3')">Anexar Foto</div>
+                        <input type="file" id="i3" class="hidden" accept="image/*" onchange="preview(this, 'p3')">
+                        <div class="preview-wrap"><img id="p3" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p3">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p3"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i3','p3','s-p3','o-p3')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb2', this)">
+                        <div class="item-card-left"><span>Painel de botões da cabine</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p4">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb2" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i4')">Anexar Foto</div>
+                        <input type="file" id="i4" class="hidden" accept="image/*" onchange="preview(this, 'p4')">
+                        <div class="preview-wrap"><img id="p4" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p4">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p4"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i4','p4','s-p4','o-p4')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb3', this)">
+                        <div class="item-card-left"><span>Display / indicador de andar</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p16">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb3" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i16')">Anexar Foto</div>
+                        <input type="file" id="i16" class="hidden" accept="image/*" onchange="preview(this, 'p16')">
+                        <div class="preview-wrap"><img id="p16" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p16">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p16"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i16','p16','s-p16','o-p16')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb4', this)">
+                        <div class="item-card-left"><span>Porta da cabine (interior)</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p17">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb4" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i17')">Anexar Foto</div>
+                        <input type="file" id="i17" class="hidden" accept="image/*" onchange="preview(this, 'p17')">
+                        <div class="preview-wrap"><img id="p17" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p17">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p17"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i17','p17','s-p17','o-p17')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb5', this)">
+                        <div class="item-card-left"><span>Teto da cabine</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p18">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb5" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i18')">Anexar Foto</div>
+                        <input type="file" id="i18" class="hidden" accept="image/*" onchange="preview(this, 'p18')">
+                        <div class="preview-wrap"><img id="p18" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p18">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p18"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i18','p18','s-p18','o-p18')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb6', this)">
+                        <div class="item-card-left"><span>Iluminação da cabine</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p19">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb6" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i19')">Anexar Foto</div>
+                        <input type="file" id="i19" class="hidden" accept="image/*" onchange="preview(this, 'p19')">
+                        <div class="preview-wrap"><img id="p19" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p19">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p19"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i19','p19','s-p19','o-p19')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb7', this)">
+                        <div class="item-card-left"><span>Ventilação da cabine</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p20">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb7" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i20')">Anexar Foto</div>
+                        <input type="file" id="i20" class="hidden" accept="image/*" onchange="preview(this, 'p20')">
+                        <div class="preview-wrap"><img id="p20" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p20">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p20"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i20','p20','s-p20','o-p20')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb8', this)">
+                        <div class="item-card-left"><span>Telefone / interfone de emergência</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p33">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb8" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i33')">Anexar Foto</div>
+                        <input type="file" id="i33" class="hidden" accept="image/*" onchange="preview(this, 'p33')">
+                        <div class="preview-wrap"><img id="p33" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p33">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p33"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i33','p33','s-p33','o-p33')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb9', this)">
+                        <div class="item-card-left"><span>Iluminação de emergência</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p34">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb9" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i34')">Anexar Foto</div>
+                        <input type="file" id="i34" class="hidden" accept="image/*" onchange="preview(this, 'p34')">
+                        <div class="preview-wrap"><img id="p34" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p34">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p34"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i34','p34','s-p34','o-p34')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('cb10', this)">
+                        <div class="item-card-left"><span>Para-quedas (atuador)</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p35">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="cb10" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i35')">Anexar Foto</div>
+                        <input type="file" id="i35" class="hidden" accept="image/*" onchange="preview(this, 'p35')">
+                        <div class="preview-wrap"><img id="p35" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p35">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p35"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i35','p35','s-p35','o-p35')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title-row">
+                    <span class="section-title-blue">PORTAS DE PAVIMENTO</span>
+                    <span class="section-badge">NBR 16858-2</span>
+                </div>
+
+                <div class="item-list">
+
+                    <div class="item-card" onclick="toggleItem('pp1', this)">
+                        <div class="item-card-left"><span>Porta de pavimento — visão geral</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p21">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pp1" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i21')">Anexar Foto</div>
+                        <input type="file" id="i21" class="hidden" accept="image/*" onchange="preview(this, 'p21')">
+                        <div class="preview-wrap"><img id="p21" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p21">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p21"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i21','p21','s-p21','o-p21')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pp2', this)">
+                        <div class="item-card-left"><span>Operador de porta</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p22">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pp2" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i22')">Anexar Foto</div>
+                        <input type="file" id="i22" class="hidden" accept="image/*" onchange="preview(this, 'p22')">
+                        <div class="preview-wrap"><img id="p22" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p22">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p22"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i22','p22','s-p22','o-p22')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pp3', this)">
+                        <div class="item-card-left"><span>Bordas de segurança / sensor de presença</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p23">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pp3" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i23')">Anexar Foto</div>
+                        <input type="file" id="i23" class="hidden" accept="image/*" onchange="preview(this, 'p23')">
+                        <div class="preview-wrap"><img id="p23" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p23">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p23"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i23','p23','s-p23','o-p23')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pp4', this)">
+                        <div class="item-card-left"><span>Fechadura eletromecânica de porta</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p24">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pp4" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i24')">Anexar Foto</div>
+                        <input type="file" id="i24" class="hidden" accept="image/*" onchange="preview(this, 'p24')">
+                        <div class="preview-wrap"><img id="p24" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p24">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p24"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i24','p24','s-p24','o-p24')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('pp5', this)">
+                        <div class="item-card-left"><span>Fresta / alinhamento de porta</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p25">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="pp5" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i25')">Anexar Foto</div>
+                        <input type="file" id="i25" class="hidden" accept="image/*" onchange="preview(this, 'p25')">
+                        <div class="preview-wrap"><img id="p25" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p25">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p25"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i25','p25','s-p25','o-p25')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title-row">
+                    <span class="section-title-blue">TOPO DA CABINE</span>
+                    <span class="section-badge">NBR 16858-1</span>
+                </div>
+
+                <div class="item-list">
+
+                    <div class="item-card" onclick="toggleItem('tc1', this)">
+                        <div class="item-card-left"><span>Topo da cabine — visão geral</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p26">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="tc1" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i26')">Anexar Foto</div>
+                        <input type="file" id="i26" class="hidden" accept="image/*" onchange="preview(this, 'p26')">
+                        <div class="preview-wrap"><img id="p26" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p26">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p26"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i26','p26','s-p26','o-p26')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('tc2', this)">
+                        <div class="item-card-left"><span>Caixa de inspeção (botoneira de topo)</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p27">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="tc2" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i27')">Anexar Foto</div>
+                        <input type="file" id="i27" class="hidden" accept="image/*" onchange="preview(this, 'p27')">
+                        <div class="preview-wrap"><img id="p27" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p27">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p27"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i27','p27','s-p27','o-p27')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('tc3', this)">
+                        <div class="item-card-left"><span>Conexão dos cabos de tração no topo</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p28">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="tc3" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i28')">Anexar Foto</div>
+                        <input type="file" id="i28" class="hidden" accept="image/*" onchange="preview(this, 'p28')">
+                        <div class="preview-wrap"><img id="p28" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p28">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p28"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i28','p28','s-p28','o-p28')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('tc4', this)">
+                        <div class="item-card-left"><span>Polias de deflexão</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p29">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="tc4" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i29')">Anexar Foto</div>
+                        <input type="file" id="i29" class="hidden" accept="image/*" onchange="preview(this, 'p29')">
+                        <div class="preview-wrap"><img id="p29" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p29">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p29"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i29','p29','s-p29','o-p29')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-title-row">
+                    <span class="section-title-blue">NÃO CONFORMIDADE / OUTROS</span>
+                    <span class="section-badge">Geral</span>
+                </div>
+
+                <div class="item-list">
+
+                    <div class="item-card" onclick="toggleItem('nc1', this)">
+                        <div class="item-card-left"><span>Não conformidade identificada</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-pnc">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="nc1" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('inc')">Anexar Foto</div>
+                        <input type="file" id="inc" class="hidden" accept="image/*" onchange="preview(this, 'pnc')">
+                        <div class="preview-wrap"><img id="pnc" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-pnc">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option selected>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-pnc" placeholder="Descreva tecnicamente a falha identificada..."></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('inc','pnc','s-pnc','o-pnc')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('nc2', this)">
+                        <div class="item-card-left"><span>Sinalização de segurança</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p30">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="nc2" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i30')">Anexar Foto</div>
+                        <input type="file" id="i30" class="hidden" accept="image/*" onchange="preview(this, 'p30')">
+                        <div class="preview-wrap"><img id="p30" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p30">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p30"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i30','p30','s-p30','o-p30')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('nc3', this)">
+                        <div class="item-card-left"><span>Placa de capacidade / identificação</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p31">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="nc3" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i31')">Anexar Foto</div>
+                        <input type="file" id="i31" class="hidden" accept="image/*" onchange="preview(this, 'p31')">
+                        <div class="preview-wrap"><img id="p31" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p31">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p31"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i31','p31','s-p31','o-p31')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                    <div class="item-card" onclick="toggleItem('nc4', this)">
+                        <div class="item-card-left"><span>Outro</span></div>
+                        <div class="item-card-right">
+                            <span class="item-check hidden" id="check-p32">✅</span>
+                            <i class="fa-solid fa-chevron-down item-arrow"></i>
+                        </div>
+                    </div>
+                    <div id="nc4" class="item-expand hidden">
+                        <div class="upload-zone" onclick="trigger('i32')">Anexar Foto</div>
+                        <input type="file" id="i32" class="hidden" accept="image/*" onchange="preview(this, 'p32')">
+                        <div class="preview-wrap"><img id="p32" class="pre-img"></div>
+                        <label>Status do Item</label>
+                        <select id="s-p32">
+                            <option value="">Selecione</option>
+                            <option>Conforme</option>
+                            <option>Não Conforme</option>
+                            <option>Não Aplicável</option>
+                        </select>
+                        <label>Observação do Item</label>
+                        <textarea id="o-p32"></textarea>
+                        <div class="photo-actions">
+                            <button class="mini-btn remove" type="button" onclick="event.stopPropagation(); removerFoto('i32','p32','s-p32','o-p32')">Remover Foto</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card">
+            <label>Conclusão Técnica *</label>
+            <select id="f-conclusao">
+                <option value="">Selecione</option>
+                <option>Equipamento em condições adequadas de funcionamento</option>
+                <option>Equipamento com restrições operacionais</option>
+                <option>Equipamento com não conformidades críticas</option>
+            </select>
+
+            <label>Observação Geral</label>
+            <textarea id="f-obs-geral" placeholder="Observações gerais da inspeção..."></textarea>
+        </div>
+
+        <button class="btn btn-s" onclick="salvar()">
+            <i class="fa-solid fa-check-double"></i> Gerar Relatório Word
+        </button>
+    </div>
+
+    <div class="nav">
+        <button class="nav-item active" id="nav-home" onclick="changeView('home', this)">
+            <i class="fa-solid fa-house"></i><br>Início
+        </button>
+        <button class="nav-item" id="nav-history" onclick="changeView('history', this)">
+            <i class="fa-solid fa-list-ul"></i><br>Histórico
+        </button>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('SIE_DATABASE_V4')) || [];
+        let photos = {};
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function changeView(id, el) {
+            document.querySelectorAll('.container').forEach(v => v.classList.add('hidden'));
+            document.getElementById('view-' + id).classList.remove('hidden');
+
+            if (el) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                el.classList.add('active');
+            }
+
+            render();
+        }
+
+        function trigger(id) {
+            document.getElementById(id).click();
+        }
+
+        function toggleItem(id, el) {
+            const bloco = document.getElementById(id);
+            bloco.classList.toggle('hidden');
+
+            if (el) {
+                el.classList.toggle('open');
+            }
+        }
+
+        function gerarNumeroInspecao() {
+            const ano = new Date().getFullYear();
+            const total = db.length + 1;
+            return `INS-${ano}-${String(total).padStart(3, '0')}`;
+        }
+
+        function getHojeISO() {
+            const hoje = new Date();
+            return hoje.toISOString().split('T')[0];
+        }
+
+        function getHoraAtual() {
+            const agora = new Date();
+            return String(agora.getHours()).padStart(2, '0') + ':' + String(agora.getMinutes()).padStart(2, '0');
+        }
+
+        function preview(input, preId) {
+            if (Object.keys(photos).length >= 35 && !photos[preId]) {
+                showToast("Limite máximo de 35 imagens atingido.");
+                input.value = "";
+                return;
+            }
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.getElementById(preId);
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+
+                    const bloco = input.closest('.item-expand');
+                    const tituloItem = bloco?.previousElementSibling?.innerText?.trim() || preId;
+
+                    photos[preId] = {
+                        base64: e.target.result,
+                        label: tituloItem.replace('✅', '').trim(),
+                        status: document.getElementById('s-' + preId)?.value || "",
+                        obsItem: document.getElementById('o-' + preId)?.value || ""
+                    };
+
+                    const check = document.getElementById('check-' + preId);
+                    if (check) check.classList.remove('hidden');
+
+                    document.getElementById('count').innerText = Object.keys(photos).length;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function removerFoto(inputId, preId, statusId, obsId) {
+            document.getElementById(inputId).value = "";
+            document.getElementById(preId).src = "";
+            document.getElementById(preId).style.display = "none";
+            document.getElementById(statusId).value = "";
+            document.getElementById(obsId).value = "";
+
+            const check = document.getElementById('check-' + preId);
+            if (check) check.classList.add('hidden');
+
+            delete photos[preId];
+            document.getElementById('count').innerText = Object.keys(photos).length;
+            showToast("Foto removida com sucesso.");
+        }
+
+        function coletarStatusEObs() {
+            Object.keys(photos).forEach(k => {
+                photos[k].status = document.getElementById('s-' + k)?.value || "";
+                photos[k].obsItem = document.getElementById('o-' + k)?.value || "";
+            });
+        }
+
+        function irParaChecklist() {
+            const edificio = document.getElementById('f-edificio').value.trim();
+            const prefixo = document.getElementById('f-prefixo').value.trim();
+            const inspetor = document.getElementById('f-inspetor').value.trim();
+            const empresa = document.getElementById('f-empresa').value.trim();
+            const endereco = document.getElementById('f-endereco').value.trim();
+            const tipo = document.getElementById('f-tipo').value;
+            const data = document.getElementById('f-data').value;
+            const hora = document.getElementById('f-hora').value;
+
+            if (!edificio || !prefixo || !inspetor || !empresa || !endereco || !tipo || !data || !hora) {
+                showToast("Preencha todos os campos obrigatórios para continuar.");
+                return;
+            }
+
+            changeView('checklist');
+        }
+
+        function limparFormulario() {
+            document.getElementById('edit-id').value = "";
+            document.getElementById('f-numero').value = gerarNumeroInspecao();
+            document.getElementById('f-data').value = getHojeISO();
+            document.getElementById('f-hora').value = getHoraAtual();
+            document.getElementById('f-inspetor').value = "";
+            document.getElementById('f-empresa').value = "";
+            document.getElementById('f-edificio').value = "";
+            document.getElementById('f-endereco').value = "";
+            document.getElementById('f-prefixo').value = "";
+            document.getElementById('f-tipo').value = "";
+            document.getElementById('f-carga').value = "";
+            document.getElementById('f-vel').value = "";
+            document.getElementById('f-passageiros').value = "";
+            document.getElementById('f-fabricante').value = "";
+            document.getElementById('f-paradas').value = "";
+            document.getElementById('f-conclusao').value = "";
+            document.getElementById('f-obs-geral').value = "";
+
+            document.querySelectorAll('.pre-img').forEach(i => {
+                i.style.display = 'none';
+                i.src = "";
+            });
+
+            document.querySelectorAll('input[type="file"]').forEach(input => input.value = "");
+            document.querySelectorAll('select[id^="s-p"]').forEach(el => el.value = "");
+            document.querySelectorAll('textarea[id^="o-p"]').forEach(el => el.value = "");
+            document.querySelectorAll('.item-check').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.item-card').forEach(el => el.classList.remove('open'));
+            document.querySelectorAll('.item-expand').forEach(el => el.classList.add('hidden'));
+
+            const sPnc = document.getElementById('s-pnc');
+            if (sPnc) sPnc.value = "Não Conforme";
+
+            photos = {};
+            document.getElementById('count').innerText = "0";
+        }
+
+        function abrirNovo() {
+            limparFormulario();
+            changeView('cadastro');
+        }
+
+        function salvar() {
+            coletarStatusEObs();
+
+            const edificio = document.getElementById('f-edificio').value.trim();
+            const prefixo = document.getElementById('f-prefixo').value.trim();
+            const inspetor = document.getElementById('f-inspetor').value.trim();
+            const empresa = document.getElementById('f-empresa').value.trim();
+            const endereco = document.getElementById('f-endereco').value.trim();
+            const tipo = document.getElementById('f-tipo').value;
+            const dataInspecao = document.getElementById('f-data').value;
+            const horaInspecao = document.getElementById('f-hora').value;
+            const conclusao = document.getElementById('f-conclusao').value;
+
+            if (!edificio || !prefixo || !inspetor || !empresa || !endereco || !tipo || !dataInspecao || !horaInspecao) {
+                showToast("Preencha todos os campos obrigatórios.");
+                return;
+            }
+
+            if (Object.keys(photos).length === 0) {
+                showToast("Adicione pelo menos uma foto para gerar o relatório.");
+                return;
+            }
+
+            if (!conclusao) {
+                showToast("Selecione a conclusão técnica.");
+                return;
+            }
+
+            const id = document.getElementById('edit-id').value || Date.now().toString();
+
+            const data = {
+                id,
+                numero: document.getElementById('f-numero').value || gerarNumeroInspecao(),
+                dataInspecao,
+                horaInspecao,
+                inspetor,
+                empresa,
+                edificio,
+                endereco,
+                prefixo,
+                tipo,
+                carga: document.getElementById('f-carga').value,
+                vel: document.getElementById('f-vel').value,
+                passageiros: document.getElementById('f-passageiros').value,
+                fabricante: document.getElementById('f-fabricante').value,
+                paradas: document.getElementById('f-paradas').value,
+                conclusao,
+                obsGeral: document.getElementById('f-obs-geral').value,
+                photos: JSON.parse(JSON.stringify(photos)),
+                date: new Date().toLocaleDateString('pt-BR')
+            };
+
+            const idx = db.findIndex(i => i.id === id);
+            if (idx > -1) db[idx] = data;
+            else db.unshift(data);
+
+            localStorage.setItem('SIE_DATABASE_V4', JSON.stringify(db));
+            gerarWord(data);
+            changeView('home', document.getElementById('nav-home'));
+            showToast("Inspeção salva e relatório gerado com sucesso.");
+        }
+
+        function contarNaoConformidades() {
+            let total = 0;
+            db.forEach(item => {
+                if (item.photos) {
+                    Object.values(item.photos).forEach(f => {
+                        if (f.status === "Não Conforme") total++;
+                    });
+                }
+            });
+            return total;
+        }
+
+        function render() {
+            const termo = (document.getElementById('search-history')?.value || "").toLowerCase().trim();
+
+            const filtrado = db.filter(i => {
+                if (!termo) return true;
+                return (
+                    (i.edificio || "").toLowerCase().includes(termo) ||
+                    (i.prefixo || "").toLowerCase().includes(termo) ||
+                    (i.inspetor || "").toLowerCase().includes(termo) ||
+                    (i.numero || "").toLowerCase().includes(termo)
+                );
+            });
+
+            const html = filtrado.map(i => `
+                <div class="card list-card">
+                    <div>
+                        <strong>${i.edificio}</strong><br>
+                        <small>${i.numero || "-"} • ${i.prefixo} • ${formatarData(i.dataInspecao)} ${i.horaInspecao || ""}</small><br>
+                        <small>Inspetor: ${i.inspetor || "-"}</small>
+                    </div>
+                    <div class="action-group">
+                        <button onclick="editar('${i.id}')" class="icon-btn edit-btn" title="Editar">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="excluir('${i.id}')" class="icon-btn delete-btn" title="Excluir">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('list-home').innerHTML = db.slice(0, 5).map(i => `
+                <div class="card list-card">
+                    <div>
+                        <strong>${i.edificio}</strong><br>
+                        <small>${i.numero || "-"} • ${i.prefixo} • ${formatarData(i.dataInspecao)} ${i.horaInspecao || ""}</small>
+                    </div>
+                    <div class="action-group">
+                        <button onclick="editar('${i.id}')" class="icon-btn edit-btn" title="Editar">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button onclick="excluir('${i.id}')" class="icon-btn delete-btn" title="Excluir">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('') || "<div class='card muted-empty'>Nenhum registro encontrado.</div>";
+
+            document.getElementById('list-full').innerHTML = html || "<div class='card muted-empty'>Nenhuma inspeção encontrada.</div>";
+            document.getElementById('stat-total').innerText = db.length;
+            document.getElementById('stat-nc').innerText = contarNaoConformidades();
+        }
+
+        function editar(id) {
+            const i = db.find(x => x.id === id);
+            if (!i) return;
+
+            limparFormulario();
+
+            document.getElementById('edit-id').value = i.id;
+            document.getElementById('f-numero').value = i.numero || "";
+            document.getElementById('f-data').value = i.dataInspecao || "";
+            document.getElementById('f-hora').value = i.horaInspecao || "";
+            document.getElementById('f-inspetor').value = i.inspetor || "";
+            document.getElementById('f-empresa').value = i.empresa || "";
+            document.getElementById('f-edificio').value = i.edificio || "";
+            document.getElementById('f-endereco').value = i.endereco || "";
+            document.getElementById('f-prefixo').value = i.prefixo || "";
+            document.getElementById('f-tipo').value = i.tipo || "";
+            document.getElementById('f-carga').value = i.carga || "";
+            document.getElementById('f-vel').value = i.vel || "";
+            document.getElementById('f-passageiros').value = i.passageiros || "";
+            document.getElementById('f-fabricante').value = i.fabricante || "";
+            document.getElementById('f-paradas').value = i.paradas || "";
+            document.getElementById('f-conclusao').value = i.conclusao || "";
+            document.getElementById('f-obs-geral').value = i.obsGeral || "";
+
+            photos = JSON.parse(JSON.stringify(i.photos || {}));
+
+            Object.keys(photos).forEach(k => {
+                const img = document.getElementById(k);
+                if (img) {
+                    img.src = photos[k].base64;
+                    img.style.display = 'block';
+                }
+
+                const status = document.getElementById('s-' + k);
+                const obs = document.getElementById('o-' + k);
+                const check = document.getElementById('check-' + k);
+
+                if (status) status.value = photos[k].status || "";
+                if (obs) obs.value = photos[k].obsItem || "";
+                if (check) check.classList.remove('hidden');
+            });
+
+            document.getElementById('count').innerText = Object.keys(photos).length;
+            changeView('cadastro');
+        }
+
+        function excluir(id) {
+            if (confirm("Deseja realmente excluir este registro?")) {
+                db = db.filter(i => i.id !== id);
+                localStorage.setItem('SIE_DATABASE_V4', JSON.stringify(db));
+                render();
+                showToast("Registro excluído com sucesso.");
+            }
+        }
+
+        function formatarData(dataIso) {
+            if (!dataIso) return "-";
+            const [ano, mes, dia] = dataIso.split("-");
+            return `${dia}/${mes}/${ano}`;
+        }
+
+        async function gerarWord(data) {
+            const {
+                Document,
+                Packer,
+                Paragraph,
+                TextRun,
+                ImageRun,
+                HeadingLevel,
+                AlignmentType
+            } = docx;
+
+            const children = [
+                new Paragraph({
+                    text: "LAUDO TÉCNICO DE INSPEÇÃO DE ELEVADOR",
+                    heading: HeadingLevel.HEADING_1,
+                    alignment: AlignmentType.CENTER
+                }),
+                new Paragraph({
+                    text: `Número da Inspeção: ${data.numero}`,
+                    alignment: AlignmentType.CENTER
+                }),
+                new Paragraph({
+                    text: `Data: ${formatarData(data.dataInspecao)}    Hora: ${data.horaInspecao}`,
+                    alignment: AlignmentType.CENTER
+                }),
+                new Paragraph({ text: "" }),
+
+                new Paragraph({
+                    children: [new TextRun({ text: "1. IDENTIFICAÇÃO", bold: true })]
+                }),
+                new Paragraph({ text: `Empresa Responsável: ${data.empresa || "-"}` }),
+                new Paragraph({ text: `Inspetor: ${data.inspetor || "-"}` }),
+                new Paragraph({ text: `Edifício / Cliente: ${data.edificio || "-"}` }),
+                new Paragraph({ text: `Endereço: ${data.endereco || "-"}` }),
+                new Paragraph({ text: "" }),
+
+                new Paragraph({
+                    children: [new TextRun({ text: "2. DADOS DO EQUIPAMENTO", bold: true })]
+                }),
+                new Paragraph({ text: `Prefixo do Elevador: ${data.prefixo || "-"}` }),
+                new Paragraph({ text: `Tipo do Elevador: ${data.tipo || "-"}` }),
+                new Paragraph({ text: `Fabricante: ${data.fabricante || "-"}` }),
+                new Paragraph({ text: `Carga: ${data.carga || "-"} kg` }),
+                new Paragraph({ text: `Velocidade: ${data.vel || "-"} m/s` }),
+                new Paragraph({ text: `Capacidade: ${data.passageiros || "-"} passageiros` }),
+                new Paragraph({ text: `Número de Paradas: ${data.paradas || "-"}` }),
+                new Paragraph({ text: "" }),
+
+                new Paragraph({
+                    children: [new TextRun({ text: "3. REGISTRO FOTOGRÁFICO E AVALIAÇÃO", bold: true })]
+                }),
+                new Paragraph({ text: "" })
+            ];
+
+            for (let k in data.photos) {
+                const item = data.photos[k];
+                children.push(
+                    new Paragraph({
+                        children: [new TextRun({ text: `ITEM: ${item.label}`, bold: true })]
+                    })
+                );
+
+                children.push(
+                    new Paragraph({
+                        text: `Status: ${item.status || "-"}`
+                    })
+                );
+
+                if (item.obsItem) {
+                    children.push(
+                        new Paragraph({
+                            text: `Observação do Item: ${item.obsItem}`
+                        })
+                    );
+                }
+
+                const imgData = item.base64.split(',')[1];
+
+                children.push(
+                    new Paragraph({
+                        children: [
+                            new ImageRun({
+                                data: Uint8Array.from(atob(imgData), c => c.charCodeAt(0)),
+                                transformation: { width: 450, height: 300 }
+                            })
+                        ],
+                        alignment: AlignmentType.CENTER
+                    })
+                );
+
+                children.push(new Paragraph({ text: "" }));
+            }
+
+            children.push(
+                new Paragraph({
+                    children: [new TextRun({ text: "4. CONCLUSÃO TÉCNICA", bold: true })]
+                })
+            );
+            children.push(
+                new Paragraph({
+                    text: data.conclusao || "-"
+                })
+            );
+            children.push(new Paragraph({ text: "" }));
+
+            if (data.obsGeral) {
+                children.push(
+                    new Paragraph({
+                        children: [new TextRun({ text: "5. OBSERVAÇÕES GERAIS", bold: true })]
+                    })
+                );
+                children.push(
+                    new Paragraph({
+                        text: data.obsGeral
+                    })
+                );
+                children.push(new Paragraph({ text: "" }));
+            }
+
+            children.push(
+                new Paragraph({
+                    children: [new TextRun({ text: "6. RESPONSÁVEL PELA INSPEÇÃO", bold: true })]
+                })
+            );
+            children.push(
+                new Paragraph({
+                    text: `Nome: ${data.inspetor || "-"}`
+                })
+            );
+            children.push(
+                new Paragraph({
+                    text: `Empresa: ${data.empresa || "-"}`
+                })
+            );
+            children.push(new Paragraph({ text: "" }));
+            children.push(new Paragraph({ text: "________________________________________" }));
+            children.push(new Paragraph({ text: "Assinatura do Responsável" }));
+
+            const doc = new Document({
+                sections: [{ children }]
+            });
+
+            const blob = await Packer.toBlob(doc);
+            saveAs(blob, `${data.numero || 'Relatorio'}_${data.prefixo || 'Elevador'}.docx`);
+        }
+
+        window.onload = () => {
+            if (!document.getElementById('f-numero').value) {
+                document.getElementById('f-numero').value = gerarNumeroInspecao();
+            }
+            if (!document.getElementById('f-data').value) {
+                document.getElementById('f-data').value = getHojeISO();
+            }
+            if (!document.getElementById('f-hora').value) {
+                document.getElementById('f-hora').value = getHoraAtual();
+            }
+            render();
+        };
+    </script>
+</body>
+</html>
